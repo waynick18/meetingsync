@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetingSync v2 — Transcript to Zoho Tasks</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap');
+:root{--bg:#0d0f0e;--surface:#141714;--s2:#1c201c;--border:#2a2f2a;--accent:#a3e635;--adim:#6b9422;--text:#e8ede8;--muted:#7a8a7a;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;display:flex;flex-direction:column;font-size:13px;}
+header{padding:20px 36px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pu 2s ease-in-out infinite;}
+@keyframes pu{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+.logo{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:600;letter-spacing:-.02em;}
+.logo b{color:var(--accent);font-weight:600;}
+.v2tag{font-size:.6rem;padding:3px 7px;background:var(--accent);color:#0d0f0e;font-weight:500;letter-spacing:.06em;margin-left:4px;vertical-align:middle;}
+.badge{margin-left:auto;font-size:.6rem;padding:3px 9px;border:1px solid var(--border);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);}
+.tab{padding:12px 24px;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+main{display:grid;grid-template-columns:1fr 1fr;flex:1;}
+.panel{padding:24px 32px;border-right:1px solid var(--border);overflow-y:auto;max-height:calc(100vh - 118px);}
+.panel:last-child{border-right:none;}
+.plabel{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.plabel::after{content:'';flex:1;height:1px;background:var(--border);}
+.tc{display:none;}.tc.active{display:block;}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+label{font-size:.65rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+input,textarea,select{background:var(--s2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.75rem;padding:9px 12px;outline:none;transition:border-color .2s;width:100%;}
+input:focus,textarea:focus,select:focus{border-color:var(--adim);}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.5;}
+select option{background:var(--s2);}
+textarea{resize:vertical;min-height:190px;line-height:1.65;font-size:.72rem;}
+.btn{width:100%;padding:12px;background:var(--accent);color:#0d0f0e;font-family:'DM Mono',monospace;font-size:.75rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;border:none;cursor:pointer;transition:all .2s;margin-top:6px;}
+.btn:hover{background:#bef264;}.btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;}
+.btn-out{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-out:hover{border-color:var(--adim);color:var(--text);background:transparent;}
+.btn-blue{background:transparent;border:1px solid var(--blue);color:var(--blue);}
+.btn-blue:hover{background:var(--blue);color:#0d0f0e;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.stitle{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hint{font-size:.65rem;color:var(--muted);line-height:1.6;padding:9px 12px;border:1px solid var(--border);background:var(--surface);margin-top:10px;}
+.hint strong{color:var(--text);}
+.u-head{display:grid;grid-template-columns:1fr 1.5fr 1fr 28px;gap:6px;font-size:.58rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:6px;}
+.u-row{display:grid;grid-template-columns:1fr 1.5fr 1fr 28px;gap:6px;align-items:center;margin-bottom:6px;}
+.u-row input{font-size:.68rem;padding:7px 9px;}
+.del{width:28px;height:28px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:.85rem;transition:all .15s;}
+.del:hover{border-color:var(--red);color:var(--red);}
+.sbar{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--s2);border:1px solid var(--border);margin-bottom:14px;font-size:.68rem;color:var(--muted);min-height:40px;}
+.sind{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.sind.thinking{background:var(--amber);animation:pu 1s ease-in-out infinite;}
+.sind.success{background:var(--accent);}.sind.error{background:var(--red);}
+.tlist{display:flex;flex-direction:column;gap:9px;}
+.tcard{background:var(--s2);border:1px solid var(--border);border-left:3px solid var(--accent);padding:13px 15px;animation:si .3s ease forwards;opacity:0;}
+@keyframes si{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+.tcard:nth-child(1){animation-delay:.05s}.tcard:nth-child(2){animation-delay:.1s}.tcard:nth-child(3){animation-delay:.15s}.tcard:nth-child(4){animation-delay:.2s}.tcard:nth-child(5){animation-delay:.25s}.tcard:nth-child(6){animation-delay:.3s}.tcard:nth-child(7){animation-delay:.35s}.tcard:nth-child(8){animation-delay:.4s}
+.tsubj{font-size:.78rem;font-weight:500;margin-bottom:7px;color:var(--text);line-height:1.4;}
+.tmeta{display:flex;flex-wrap:wrap;gap:5px;font-size:.64rem;}
+.pill{padding:2px 7px;border:1px solid var(--border);background:var(--surface);}
+.pill.matched{border-color:var(--accent);color:var(--accent);}
+.pill.unmatched{border-color:var(--amber);color:var(--amber);}
+.pill.due{border-color:var(--blue);color:var(--blue);}
+.pill.hi{border-color:var(--red);color:var(--red);}
+.pill.norm{border-color:var(--border);color:var(--muted);}
+.tdesc{font-size:.67rem;color:var(--muted);margin-top:7px;line-height:1.5;}
+.tcard.pushed{border-left-color:var(--accent);opacity:.65;}
+.tcard.pushing{border-left-color:var(--amber);}
+.tcard.failed{border-left-color:var(--red);}
+.pstatus{font-size:.62rem;margin-top:7px;padding-top:7px;border-top:1px solid var(--border);color:var(--muted);}
+.pstatus.ok{color:var(--accent);}.pstatus.err{color:var(--red);}
+.push-all{width:100%;padding:11px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-bottom:12px;display:none;}
+.push-all:hover{background:var(--accent);color:#0d0f0e;}
+.push-all:disabled{border-color:var(--border);color:var(--muted);cursor:not-allowed;}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;gap:12px;color:var(--muted);font-size:.72rem;text-align:center;}
+.eicon{font-size:1.8rem;opacity:.2;}
+.legend{display:flex;gap:12px;font-size:.62rem;margin-bottom:12px;}
+.li{display:flex;align-items:center;gap:5px;color:var(--muted);}
+.ldot{width:7px;height:7px;border-radius:50%;}
+footer{padding:12px 36px;border-top:1px solid var(--border);font-size:.6rem;color:var(--muted);display:flex;justify-content:space-between;}
+@media(max-width:860px){main{grid-template-columns:1fr;}.panel{border-right:none;border-bottom:1px solid var(--border);max-height:none;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <div class="logo">Meeting<b>Sync</b><span class="v2tag">v2</span></div>
+  <div class="badge">Transcript to Zoho CRM</div>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('setup')">1 — Setup</div>
+  <div class="tab" onclick="switchTab('users')">2 — Team Roster</div>
+  <div class="tab" onclick="switchTab('run')">3 — Run</div>
+</div>
+<main>
+  <div class="panel">
+    <div class="tc active" id="tc-setup">
+      <div class="plabel">API Keys</div>
+      <div class="fg"><label>Anthropic API Key</label><input type="password" id="anthropicKey" placeholder="sk-ant-..."/></div>
+      <div class="fg"><label>Zoho OAuth Access Token</label><input type="password" id="zohoToken" placeholder="1000.xxxxxxxxxxxx..."/></div>
+      <div class="two-col">
+        <div class="fg"><label>Data Center</label>
+          <select id="zohoDataCenter">
+            <option value="https://www.zohoapis.com">US (.com)</option>
+            <option value="https://www.zohoapis.eu">EU (.eu)</option>
+            <option value="https://www.zohoapis.in">India (.in)</option>
+            <option value="https://www.zohoapis.com.au">AU (.com.au)</option>
+          </select>
+        </div>
+        <div class="fg"><label>Fallback Assignee</label><input type="text" id="zohoFallback" placeholder="user@company.com"/></div>
+      </div>
+      <div class="divider"></div>
+      <div class="plabel">CRM Record (optional)</div>
+      <div class="fg"><label>Record ID to link tasks to</label><input type="text" id="zohoRecordId" placeholder="e.g. 5000000123456"/></div>
+      <div class="fg"><label>Module</label>
+        <select id="zohoModule">
+          <option value="Deals">Deals</option><option value="Contacts">Contacts</option>
+          <option value="Leads">Leads</option><option value="Accounts">Accounts</option>
+        </select>
+      </div>
+      <button class="btn" onclick="switchTab('users')">Next: Set Up Team Roster</button>
+      <div class="hint"><strong>Zoho token scopes needed:</strong> ZohoCRM.modules.tasks.CREATE and ZohoCRM.users.READ<br><br><strong>Note:</strong> Your token expires in 10 minutes. Generate a fresh one from api-console.zoho.com each session.</div>
+    </div>
+
+    <div class="tc" id="tc-users">
+      <div class="plabel">Team Roster</div>
+      <button class="btn btn-blue" id="fetchBtn" onclick="fetchZohoUsers()" style="margin-bottom:14px">Auto-Import Team from Zoho CRM</button>
+      <div class="stitle">Or add people manually</div>
+      <div class="u-head"><span>Name in transcript</span><span>Zoho email</span><span>Zoho user ID</span><span></span></div>
+      <div id="roster"></div>
+      <button class="btn btn-out" onclick="addRow()" style="margin-top:4px">+ Add Person</button>
+      <div class="hint" style="margin-top:12px"><strong>How matching works:</strong> When Claude finds "Sarah will send the proposal," it looks Sarah up in this roster and assigns the task directly to her Zoho account — it shows up in her personal task list automatically. Unmatched names use the fallback assignee from Step 1.</div>
+      <button class="btn" onclick="switchTab('run')" style="margin-top:14px">Next: Paste Transcript</button>
+    </div>
+
+    <div class="tc" id="tc-run">
+      <div class="plabel">Paste Transcript</div>
+      <div class="fg">
+        <label>Zoom / Teams auto-generated transcript</label>
+        <textarea id="transcript" placeholder="00:00:05 John: Let's confirm next steps before we wrap up.&#10;00:00:11 Sarah: I'll send the updated proposal to Acme by Friday.&#10;00:00:17 Mike: I'll book the technical demo for Tuesday with their IT team.&#10;00:00:23 Lisa: I can have the pricing comparison ready by Wednesday morning.&#10;00:00:29 John: Perfect. I'll follow up with legal on the contract terms this week."></textarea>
+      </div>
+      <button class="btn" id="extractBtn" onclick="extractTasks()">Extract + Match Action Items</button>
+      <div class="hint" style="margin-top:10px"><strong>Tip:</strong> The fuller your Team Roster in Step 2, the more tasks get auto-assigned directly to each person in Zoho.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="plabel">Extracted Tasks</div>
+    <div class="sbar"><div class="sind" id="sdot"></div><span id="stext">Complete setup, then paste a transcript to begin.</span></div>
+    <div class="legend" id="legend" style="display:none">
+      <div class="li"><div class="ldot" style="background:var(--accent)"></div>Matched to Zoho user</div>
+      <div class="li"><div class="ldot" style="background:var(--amber)"></div>Unmatched (uses fallback)</div>
+    </div>
+    <button class="push-all" id="pushAll" onclick="pushAll()">Push All Tasks to Zoho CRM</button>
+    <div id="taskList" class="tlist">
+      <div class="empty"><div class="eicon">o</div><div>Extracted tasks will appear here<br>with auto-assigned owners</div></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <span>MeetingSync v2 — Multi-user task assignment — Powered by Claude + Zoho API</span>
+  <span>All keys stored in memory only, never sent to third parties</span>
+</footer>
+<script>
+let tasks=[],roster=[];
+function switchTab(n){['setup','users','run'].forEach((name,i)=>{document.querySelectorAll('.tab')[i].classList.toggle('active',name===n);document.getElementById('tc-'+name).classList.toggle('active',name===n);});}
+function setStatus(type,text){document.getElementById('sdot').className='sind '+type;document.getElementById('stext').textContent=text;}
+function renderRoster(){const c=document.getElementById('roster');c.innerHTML='';roster.forEach((u,i)=>{const r=document.createElement('div');r.className='u-row';r.innerHTML='<input value="'+esc(u.name)+'" placeholder="First Last" oninput="roster['+i+'].name=this.value"/><input value="'+esc(u.email)+'" placeholder="user@co.com" oninput="roster['+i+'].email=this.value"/><input value="'+esc(u.zohoId)+'" placeholder="Zoho User ID" oninput="roster['+i+'].zohoId=this.value"/><button class="del" onclick="roster.splice('+i+',1);renderRoster()">x</button>';c.appendChild(r);});}
+function addRow(n,e,z){roster.push({name:n||'',email:e||'',zohoId:z||''});renderRoster();}
+async function fetchZohoUsers(){const token=document.getElementById('zohoToken').value.trim();const dc=document.getElementById('zohoDataCenter').value;if(!token){alert('Enter your Zoho token in Step 1 first.');return;}const btn=document.getElementById('fetchBtn');btn.disabled=true;btn.textContent='Fetching...';try{const r=await fetch(dc+'/crm/v2/users?type=ActiveUsers',{headers:{'Authorization':'Zoho-oauthtoken '+token}});const d=await r.json();if(!r.ok)throw new Error(d&&d.message?d.message:'API error '+r.status);roster=(d.users||[]).map(u=>({name:u.full_name||(u.first_name+' '+u.last_name).trim(),email:u.email||'',zohoId:u.id||''}));renderRoster();setStatus('success','Imported '+roster.length+' users from Zoho');}catch(e){alert('Could not fetch users: '+e.message+'\n\nAdd them manually instead.');}finally{btn.disabled=false;btn.textContent='Auto-Import Team from Zoho CRM';}}
+function matchOwner(name){if(!name||name.toLowerCase()==='unknown')return null;const lo=name.toLowerCase().trim();return roster.find(u=>u.name.toLowerCase()===lo)||roster.find(u=>{const p=u.name.toLowerCase().split(' ');return p[0]===lo||p[p.length-1]===lo;})||roster.find(u=>u.name.toLowerCase().includes(lo)||lo.includes(u.name.toLowerCase().split(' ')[0]))||null;}
+async function extractTasks(){const key=document.getElementById('anthropicKey').value.trim();const tx=document.getElementById('transcript').value.trim();if(!key){alert('Enter your Anthropic API key in Step 1.');return;}if(!tx){alert('Paste a transcript first.');return;}const btn=document.getElementById('extractBtn');btn.disabled=true;btn.textContent='Extracting...';setStatus('thinking','Claude is reading the transcript...');document.getElementById('taskList').innerHTML='';document.getElementById('pushAll').style.display='none';document.getElementById('legend').style.display='none';tasks=[];const rCtx=roster.length>0?'\n\nKnown team members (match owner names to these when possible):\n'+roster.map(u=>u.name).join(', '):'';try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:'You are an expert at extracting action items from sales meeting transcripts.\n\nAnalyze this transcript and extract EVERY action item, commitment, and follow-up task. Return ONLY a valid JSON array, no markdown.\n\nEach object:\n- "subject": actionable title starting with a verb, max 80 chars\n- "description": 1-2 sentence context\n- "owner": full name of responsible person, match to known team members below when possible, use Unknown if unclear\n- "due_date": ISO date if mentioned or null\n- "priority": High or Normal\n- "status": always Not Started\n'+rCtx+'\n\nTranscript:\n'+tx+'\n\nReturn only a JSON array.'}]})});const d=await res.json();if(d.error)throw new Error(d.error.message);const raw=d.content.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();tasks=JSON.parse(raw).map(t=>({...t,_match:matchOwner(t.owner)}));if(!tasks.length)throw new Error('No tasks found in transcript.');renderTasks();const m=tasks.filter(t=>t._match).length;setStatus('success',tasks.length+' tasks extracted, '+m+' auto-assigned, '+(tasks.length-m)+' unmatched');document.getElementById('pushAll').style.display='block';document.getElementById('legend').style.display='flex';}catch(e){setStatus('error','Error: '+e.message);document.getElementById('taskList').innerHTML='<div class="empty"><div class="eicon">!</div><div>'+esc(e.message)+'</div></div>';}finally{btn.disabled=false;btn.textContent='Extract + Match Action Items';}}
+function renderTasks(){const list=document.getElementById('taskList');list.innerHTML='';tasks.forEach((t,i)=>{const card=document.createElement('div');card.className='tcard';card.id='tc-'+i;const due=t.due_date?new Date(t.due_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'No due date';const oc=t._match?'matched':'unmatched';const ol=(t._match?'Matched: ':'Unmatched: ')+esc(t.owner);card.innerHTML='<div class="tsubj">'+esc(t.subject)+'</div><div class="tmeta"><span class="pill '+oc+'">'+ol+'</span><span class="pill due">'+due+'</span><span class="pill '+(t.priority==='High'?'hi':'norm')+'">'+t.priority+'</span></div>'+(t.description?'<div class="tdesc">'+esc(t.description)+'</div>':'')+'<div class="pstatus" id="ps-'+i+'" style="display:none"></div>';list.appendChild(card);});}
+async function pushAll(){const token=document.getElementById('zohoToken').value.trim();const dc=document.getElementById('zohoDataCenter').value;const recId=document.getElementById('zohoRecordId').value.trim();const mod=document.getElementById('zohoModule').value;const fb=document.getElementById('zohoFallback').value.trim();if(!token){alert('Enter your Zoho token in Step 1.');return;}const btn=document.getElementById('pushAll');btn.disabled=true;btn.textContent='Pushing...';setStatus('thinking','Pushing tasks to Zoho CRM...');let pushed=0,failed=0;for(let i=0;i<tasks.length;i++){const t=tasks[i];const card=document.getElementById('tc-'+i);const ps=document.getElementById('ps-'+i);card.className='tcard pushing';ps.style.display='block';ps.className='pstatus';ps.textContent='Pushing...';try{const p={Subject:t.subject,Description:t.description||'',Status:'Not Started',Priority:t.priority==='High'?'High':'Normal'};if(t.due_date)p.Due_Date=t.due_date;if(t._match&&t._match.zohoId)p.Owner={id:t._match.zohoId};else if(t._match&&t._match.email)p.Owner={email:t._match.email};else if(fb)p.Owner={email:fb};if(recId&&mod)p.What_Id={id:recId,type:mod};const r=await fetch(dc+'/crm/v2/Tasks',{method:'POST',headers:{'Authorization':'Zoho-oauthtoken '+token,'Content-Type':'application/json'},body:JSON.stringify({data:[p]})});const res=await r.json();const item=res&&res.data&&res.data[0];if(item&&(item.status==='success'||item.code==='SUCCESS')||r.ok){card.className='tcard pushed';ps.className='pstatus ok';const who=t._match?t._match.name:(fb||'fallback');ps.textContent='Created in Zoho, assigned to '+who+(item&&item.details&&item.details.id?' (ID: '+item.details.id+')':'');pushed++;}else throw new Error(item&&item.message?item.message:item&&item.code?item.code:'Unknown error');}catch(e){card.className='tcard failed';ps.className='pstatus err';ps.textContent='Failed: '+e.message;failed++;}await new Promise(r=>setTimeout(r,300));}setStatus(failed===0?'success':'error','Done: '+pushed+' pushed'+(failed>0?', '+failed+' failed':''));btn.disabled=false;btn.textContent='Push All Tasks to Zoho CRM';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+addRow();addRow();addRow();
+</script>
+</body>
+</html>
